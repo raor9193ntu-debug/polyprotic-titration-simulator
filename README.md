@@ -46,7 +46,7 @@ $$
 K_{a,k} = \frac{[\mathrm{H}^+]\,[\mathrm{H}_{n-k}\mathrm{A}^{z_k}]}{[\mathrm{H}_{n-k+1}\mathrm{A}^{z_{k-1}}]}, \quad \mathrm{p}K_{a,k} = -\log_{10} K_{a,k}, \quad k = 1, 2, \dots, n
 $$
 
-由質量平衡 $c_a = \sum_{j=0}^{n} [\mathrm{H}_{n-j}\mathrm{A}^{z_j}]$ ，第 $j$ 階物種之莫耳分率 $\alpha_j(\mathrm{pH})$ 相對於完全質子化態的權重比為 $w_j = \left(\prod_{k=1}^{j} K_{a,k}\right) / [\mathrm{H}^+]^j$ （ $w_0 = 1$ ）。若直接以高次冪計算 $w_j$ ，在高元系統（如 EDTA 或 $n \ge 6$ ）與極端 pH 下極易發生浮點溢位或下溢。本程式改於對數空間執行 **Log-Sum-Exp 平移演算法**：
+由質量平衡 $c_a = \sum_{j=0}^{n} [\mathrm{H_{n-j}A}^{z_j}]$ ，第 $j$ 階物種之莫耳分率 $\alpha_j(\mathrm{pH})$ 相對於完全質子化態的權重比為 $w_j = \left(\prod_{k=1}^{j} K_{a,k}\right) / [\mathrm{H}^+]^j$ （ $w_0 = 1$ ）。若直接以高次冪計算 $w_j$ ，在高元系統（如 EDTA 或 $n \ge 6$ ）與極端 pH 下極易發生浮點溢位或下溢。本程式改於對數空間執行 **Log-Sum-Exp 平移演算法**：
 
 $$
 \log_{10} w_j(\mathrm{pH}) = j \cdot \mathrm{pH} - \sum_{k=1}^{j} \mathrm{p}K_{a,k}, \qquad M = \max_{0 \le m \le n} \log_{10} w_m(\mathrm{pH})
@@ -107,7 +107,7 @@ $$
 
 此結果具兩大關鍵數學與化學意義：
 1. **解的存在唯一性保證**：由於 $[\mathrm{H}^+] > 0, [\mathrm{OH}^-] > 0, c_a\mathrm{Var}(j) \ge 0$ ，故 $F'(\mathrm{pH}) < 0$ 在全實數軸恆成立；搭配 $\lim_{\mathrm{pH}\to-\infty} F = +\infty$ 與 $\lim_{\mathrm{pH}\to+\infty} F = -\infty$ ，證明 $F(\mathrm{pH}) = 0$ 必存在**唯一實根**。
-2. **嚴謹 Van Slyke 緩衝容量 $\beta(\mathrm{pH})$ **：定義為改變單位 pH 所需加入強鹼之當量濃度 $\beta = \frac{dc_t}{d\mathrm{pH}}$ ，由隱函數微分定理直接得：
+2. **嚴謹 Van Slyke 緩衝容量** $\beta(\mathrm{pH})$ ：定義為改變單位 pH 所需加入強鹼之當量濃度 $\beta = \frac{dc_t}{d\mathrm{pH}}$ ，由隱函數微分定理直接得：
 
 $$
 \beta(\mathrm{pH}) = -F'(\mathrm{pH}) = \ln(10)\left([\mathrm{H}^+] + [\mathrm{OH}^-] + c_a\,\mathrm{Var}(j)\right) \quad (\mathrm{M \cdot pH^{-1}})
@@ -139,7 +139,7 @@ $$
 
 ### 2.6 實驗數據非線性最小平方擬合與不確定度估計
 
-給定實驗量測點 $\{(V_i, \mathrm{pH}_i^{\mathrm{exp}})\}_{i=1}^{N}$ ，目標為最小化殘差平方和：
+給定 $N$ 筆實驗量測點 $(V_i, \mathrm{pH_i^{exp}})$ （ $i = 1, 2, \dots, N$ ），目標為最小化殘差平方和：
 
 $$
 \min_{\boldsymbol{\theta}} \sum_{i=1}^{N} \left[\mathrm{pH}_{\mathrm{model}}(V_i; \boldsymbol{\theta}) - \mathrm{pH}_i^{\mathrm{exp}}\right]^2
@@ -148,7 +148,7 @@ $$
 為保證最佳化過程恆滿足 $\mathrm{p}K_{a1} < \mathrm{p}K_{a2} < \dots < \mathrm{p}K_{an}$ ，採用**單調重參數化** $\boldsymbol{\theta} = [C_a, \mathrm{p}K_{a1}, \Delta_2, \dots, \Delta_n]^T$ （其中 $\mathrm{p}K_{a,k} = \mathrm{p}K_{a,k-1} + \Delta_k,\ \Delta_k \ge 0.05$ ），並結合自動多起點初始猜測與 Trust-Region Reflective (`trf`) 求解。收斂後由 Jacobian 矩陣 $\mathbf{J}$ 與轉換矩陣 $\mathbf{A}$ 估計物理參數共變異數與 95% 信賴區間：
 
 $$
-\mathrm{Cov}(\hat{\boldsymbol{\theta}}) \approx s^2 (\mathbf{J}^T \mathbf{J})^{+}, \qquad s^2 = \frac{\sum r_i^2}{N - p}, \qquad \mathrm{CI}_{95\%} = 1.96\sqrt{\mathrm{diag}\!\left(\mathbf{A}\,\mathrm{Cov}(\hat{\boldsymbol{\theta}})\,\mathbf{A}^T\right)}
+\mathrm{Cov}(\hat{\boldsymbol{\theta}}) \approx s^2 (\mathbf{J}^T \mathbf{J})^{+}, \qquad s^2 = \frac{\sum r_i^2}{N - p}, \qquad \mathrm{CI}_{0.95} = 1.96\sqrt{\mathrm{diag}\left(\mathbf{A}\,\mathrm{Cov}(\hat{\boldsymbol{\theta}})\,\mathbf{A}^T\right)}
 $$
 
 ---
@@ -248,7 +248,7 @@ python -m unittest discover -s tests -v
 | 演算法 | 收斂成功率 | 平均迭代次數 | 最大迭代次數 | 最大電荷殘差 $\lvert F \rvert$ (M) | 200 點耗時 (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Hybrid Newton-Bisection (pH, 熱啟動)** | **100.0%** | **4.95** | 29 | **8.33 × 10⁻¹⁷** | **202.58** |
-| Hybrid (pH, 冷啟動 $\mathrm{pH}_0=7$ ) | 100.0% | 10.23 | 33 | 8.33 × 10⁻¹⁷ | 345.91 |
+| Hybrid (pH, 冷啟動 $\mathrm{pH_0} = 7$ ) | 100.0% | 10.23 | 33 | 8.33 × 10⁻¹⁷ | 345.91 |
 | Damped Newton (pH, 步長限幅) | 100.0% | 8.56 | 12 | 9.71 × 10⁻¹⁷ | 323.72 |
 | Bisection (pH, 純二分法) | 100.0% | 45.00 | 45 | 4.38 × 10⁻¹⁴ | 702.70 |
 | Naive Newton ([H⁺] 線性空間) | **48.0%** | 4.58 | 12 | 3.47 × 10⁻¹⁷ | 153.92 |
@@ -288,7 +288,7 @@ polyprotic-titration-simulator/
 
 | 程式模組 | 核心類別／函式 | 對應之理論原理與實作細節 |
 | :--- | :--- | :--- |
-| `src/database.py` | `AcidBaseSystem`, `SYSTEM_DATABASE`, `create_custom_system()` | 透過 $(z_0, z_{\mathrm{init}}, \{\mathrm{p}K_{a,k}\})$ 統一參數化模型，將一元／多元酸、多元鹼（Na₂CO₃）與兩性胺基酸（甘胺酸）歸一至同一數學架構。 |
+| `src/database.py` | `AcidBaseSystem`, `SYSTEM_DATABASE`, `create_custom_system()` | 透過 $(z_0, z_{\mathrm{init}}, \mathrm{p}K_{a,1\dots n})$ 統一參數化模型，將一元／多元酸、多元鹼（Na₂CO₃）與兩性胺基酸（甘胺酸）歸一至同一數學架構。 |
 | `src/equilibrium.py` | `alpha_fractions()`, `mean_charge_and_variance()`, `charge_balance_residual()`, `charge_balance_derivative()`, `buffer_capacity_analytical()`, `water_kw()` | 實作 **2.1–2.3 節**之 Log-Sum-Exp 分率 $\alpha_j(\mathrm{pH})$ 、通用電荷平衡 $F(\mathrm{pH})$ 、嚴謹解析導數 $F'(\mathrm{pH}) = -\ln(10)([\mathrm{H}^+]+[\mathrm{OH}^-]+c_a\mathrm{Var}(j))$ 、Van Slyke 緩衝容量 $\beta = -F'$ 及 Harned-Robinson Kw(T)。 |
 | `src/solver.py` | `solve_hybrid_ph()`, `solve_bisection()`, `solve_newton_ph()`, `solve_newton_h_space()`, `benchmark_solvers()` | 實作 **2.4 節**之 pH 空間安全守護混合法（牛頓法 + 二分法備援，搭配步長收斂條件 $\lvert F/F' \rvert<\mathrm{tol}$ ），以及 [H⁺] 線性空間牛頓法對照組與效能基準測試。 |
 | `src/titration.py` | `simulate_titration()`, `textbook_approx_titration()` | 實作 **2.2 節**之稀釋效應 $c_a(V_t), c_t(V_t)$ 與熱啟動連續求解整條滴定曲線；並建立普通化學分段近似公式以量化計算絕對誤差與 MAE。 |

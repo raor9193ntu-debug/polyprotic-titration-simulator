@@ -31,7 +31,7 @@
 ### 對話三：統一多元酸、多元鹼與兩性胺基酸的電荷平衡架構（12/19 – 12/21）
 * **我的提問**：
   > 「現在的程式可以算 H₃PO₄ 加 NaOH，但如果我想同時支援 Na₂CO₃ 加 HCl、氨水、還有像甘胺酸鹽酸鹽這種兩性胺基酸，是不是得寫好幾套不同的電荷平衡公式？有沒有辦法用同一條方程式處理？」
-* **AI 協助內容**：提出用完全質子化電荷 $z_0$ 、樣品初始溶解態表觀電荷 $z_{\mathrm{init}}$ （抗衡離子自動貢獻 $-z_{\mathrm{init}}c_a$ ）以及滴定劑符號 $q_t \in \{+1, -1\}$ ，將所有體系統一成 $F(\mathrm{pH}) = [\mathrm{H}^+]-[\mathrm{OH}^-]+q_t c_t + c_a(\bar{z}-z_{\mathrm{init}})=0$ ；並提供 Harned-Robinson 的 Kw(T) 經驗式。
+* **AI 協助內容**：提出用完全質子化電荷 $z_0$ 、樣品初始溶解態表觀電荷 $z_{\mathrm{init}}$ （抗衡離子自動貢獻 $-z_{\mathrm{init}}c_a$ ）以及滴定劑符號 $q_t = +1$ 或 $-1$ ，將所有體系統一成 $F(\mathrm{pH}) = [\mathrm{H}^+]-[\mathrm{OH}^-]+q_t c_t + c_a(\bar{z}-z_{\mathrm{init}})=0$ ；並提供 Harned-Robinson 的 Kw(T) 經驗式。
 * **我的採納與驗證**：用此架構設計 `src/database.py` 的 `AcidBaseSystem`（建立 10 種內建體系與 `create_custom_system()`），並手算驗證 Na₂CO₃（ $z_0=0, z_{\mathrm{init}}=-2, q_t=-1$ ）與甘胺酸鹽酸鹽（ $z_0=+1, z_{\mathrm{init}}=+1, q_t=+1$ ）代入後確實還原成課本對應的電荷平衡式。
 
 ### 對話四：非等距數值微分與實驗數據非線性擬合不穩定除錯（12/22 – 12/27）
