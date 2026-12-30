@@ -162,7 +162,7 @@ $$
 ### 安裝步驟
 ```bash
 # 1. 下載或解壓縮專案並進入專案目錄
-git clone <你的-GitHub-Repo-網址>
+git clone https://github.com/raor9193ntu-debug/polyprotic-titration-simulator.gitcd polyprotic-titration-simulator
 cd polyprotic-titration-simulator
 
 # 2. 建議建立並啟動虛擬環境（選用）
